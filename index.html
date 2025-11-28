@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Master - Challenge Your Mind!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4361ee;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .btn {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            min-height: 50px;
+        }
+        
+        .btn:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #4361ee;
+            border: 2px solid #4361ee;
+        }
+        
+        .btn-secondary:hover {
+            background: #4361ee;
+            color: white;
+        }
+        
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .category-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 20px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .category-btn:hover {
+            border-color: #4361ee;
+            transform: scale(1.05);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #4361ee;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 25px 0;
+            text-align: center;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 18px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            border-color: #4361ee;
+            background: #edf2ff;
+        }
+        
+        .option.selected {
+            border-color: #4361ee;
+            background: #4361ee;
+            color: white;
+        }
+        
+        .option.correct {
+            border-color: #4cc9f0;
+            background: #4cc9f0;
+            color: white;
+        }
+        
+        .option.incorrect {
+            border-color: #f72585;
+            background: #f72585;
+            color: white;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .results {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4361ee;
+            margin: 20px 0;
+        }
+        
+        .message {
+            font-size: 18px;
+            margin: 20px 0;
+            color: #6c757d;
+        }
+        
+        .celebrate {
+            font-size: 60px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <!-- Landing Page -->
+        <div id="landingPage" class="page">
+            <div class="header">
+                <h1 style="font-size: 32px; margin-bottom: 10px;">🧠 Quiz Master</h1>
+                <p style="font-size: 16px; opacity: 0.9;">Challenge Your Mind!</p>
+            </div>
+            <div class="content">
+                <p style="text-align: center; margin: 25px 0; color: #6c757d; line-height: 1.6;">
+                    Test your knowledge with our engaging quizzes. Select from various categories and see how much you really know!
+                </p>
+                <button class="btn" onclick="showPage('categoryPage')">Start Quiz</button>
+                <button class="btn btn-secondary" onclick="showPage('categoryPage')">Select Category</button>
+            </div>
+        </div>
+
+        <!-- Category Selection Page -->
+        <div id="categoryPage" class="page hidden">
+            <div class="header">
+                <h1 style="font-size: 24px;">Choose a Category</h1>
+            </div>
+            <div class="content">
+                <div class="category-grid">
+                    <div class="category-btn" onclick="startQuiz('Science')">Science</div>
+                    <div class="category-btn" onclick="startQuiz('History')">History</div>
+                    <div class="category-btn" onclick="startQuiz('Sports')">Sports</div>
+                    <div class="category-btn" onclick="startQuiz('Bollywood')">Bollywood</div>
+                    <div class="category-btn" onclick="startQuiz('Geography')">Geography</div>
+                    <div class="category-btn" onclick="startQuiz('General Knowledge')">General Knowledge</div>
+                </div>
+                <button class="btn btn-secondary" onclick="showPage('landingPage')">Back</button>
+            </div>
+        </div>
+
+        <!-- Quiz Page -->
+        <div id="quizPage" class="page hidden">
+            <div class="header">
+                <h1 id="quizCategory" style="font-size: 20px;">Science</h1>
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px; margin-top: 5px;">
+                    <span>Question <span id="currentQuestion">1</span>/<span id="totalQuestions">5</span></span>
+                </div>
+            </div>
+            <div class="content">
+                <div class="question" id="questionText">What is the chemical symbol for gold?</div>
+                <div class="options" id="optionsContainer">
+                    <!-- Options will be inserted by JavaScript -->
+                </div>
+                <button class="btn hidden" id="nextButton" onclick="nextQuestion()">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="page hidden">
+            <div class="header">
+                <h1 style="font-size: 24px;">Quiz Completed!</h1>
+            </div>
+            <div class="content results">
+                <div class="celebrate">🎉</div>
+                <div class="score" id="finalScore">8/10</div>
+                <div class="message" id="performanceMessage">Excellent! You're a quiz master!</div>
+                <button class="btn" onclick="restartQuiz()">Play Again</button>
+                <button class="btn btn-secondary" onclick="showPage('categoryPage')">Choose Another Category</button>
+                <button class="btn btn-secondary" onclick="reviewAnswers()">Review Answers</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const quizData = {
+            'Science': [
+                {
+                    question: "What is the chemical symbol for gold?",
+                    options: ["Go", "Gd", "Au", "Ag"],
+                    correct: 2
+                },
+                {
+                    question: "Which planet is known as the Red Planet?",
+                    options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                    correct: 1
+                },
+                {
+                    question: "What is the hardest natural substance on Earth?",
+                    options: ["Gold", "Iron", "Diamond", "Platinum"],
+                    correct: 2
+                },
+                {
+                    question: "How many bones are in the human body?",
+                    options: ["206", "205", "210", "200"],
+                    correct: 0
+                },
+                {
+                    question: "What is the most abundant gas in Earth's atmosphere?",
+                    options: ["Oxygen", "Hydrogen", "Carbon Dioxide", "Nitrogen"],
+                    correct: 3
+                }
+            ],
+            'History': [
+                {
+                    question: "In which year did World War II end?",
+                    options: ["1944", "1945", "1946", "1947"],
+                    correct: 1
+                },
+                {
+                    question: "Who was the first President of the United States?",
+                    options: ["Thomas Jefferson", "George Washington", "Abraham Lincoln", "John Adams"],
+                    correct: 1
+                },
+                {
+                    question: "The ancient Egyptian pyramids were built as:",
+                    options: ["Palaces", "Tombs", "Temples", "Storage"],
+                    correct: 1
+                },
+                {
+                    question: "Which empire was ruled by Ashoka the Great?",
+                    options: ["Roman Empire", "Maurya Empire", "Mughal Empire", "Gupta Empire"],
+                    correct: 1
+                },
+                {
+                    question: "The Industrial Revolution began in which country?",
+                    options: ["France", "United States", "Germany", "Great Britain"],
+                    correct: 3
+                }
+            ],
+            'Sports': [
+                {
+                    question: "How many players are in a soccer team?",
+                    options: ["10", "11", "12", "9"],
+                    correct: 1
+                },
+                {
+                    question: "Which country has won the most FIFA World Cups?",
+                    options: ["Germany", "Italy", "Brazil", "Argentina"],
+                    correct: 2
+                },
+                {
+                    question: "In tennis, what term is used for a score of zero?",
+                    options: ["Nil", "Zero", "Love", "Null"],
+                    correct: 2
+                },
+                {
+                    question: "Which sport uses a shuttlecock?",
+                    options: ["Tennis", "Squash", "Badminton", "Table Tennis"],
+                    correct: 2
+                },
+                {
+                    question: "The Olympics are held every how many years?",
+                    options: ["2", "3", "4", "5"],
+                    correct: 2
+                }
+            ]
+        };
+
+        let currentCategory = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        // Show specific page and hide others
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // Start quiz with selected category
+        function startQuiz(category) {
+            currentCategory = category;
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            
+            document.getElementById('quizCategory').textContent = category;
+            document.getElementById('totalQuestions').textContent = quizData[category].length;
+            
+            showPage('quizPage');
+            loadQuestion();
+        }
+
+        // Load current question
+        function loadQuestion() {
+            const question = quizData[currentCategory][currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex) / quizData[currentCategory].length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            // Clear and populate options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Hide next button initially
+            document.getElementById('nextButton').classList.add('hidden');
+        }
+
+        // Handle option selection
+        function selectOption(optionIndex) {
+            const options = document.querySelectorAll('.option');
+            const question = quizData[currentCategory][currentQuestionIndex];
+            
+            // Disable all options after selection
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Mark selected option
+            options[optionIndex].classList.add('selected');
+            
+            // Check if correct and provide feedback
+            if (optionIndex === question.correct) {
+                options[optionIndex].classList.add('correct');
+                score++;
+                userAnswers.push({question: question.question, selected: optionIndex, correct: true});
+            } else {
+                options[optionIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                userAnswers.push({question: question.question, selected: optionIndex, correct: false});
+            }
+            
+            // Show next button
+            document.getElementById('nextButton').classList.remove('hidden');
+        }
+
+        // Move to next question or show results
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData[currentCategory].length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Show final results
+        function showResults() {
+            const finalScore = document.getElementById('finalScore');
+            finalScore.textContent = `${score}/${quizData[currentCategory].length}`;
+            
+            const message = document.getElementById('performanceMessage');
+            const percentage = (score / quizData[currentCategory].length) * 100;
+            
+            if (percentage >= 80) {
+                message.textContent = "Excellent! You're a quiz master!";
+            } else if (percentage >= 60) {
+                message.textContent = "Good job! You know your stuff!";
+            } else if (percentage >= 40) {
+                message.textContent = "Not bad! Keep learning!";
+            } else {
+                message.textContent = "Better luck next time! Keep trying!";
+            }
+            
+            showPage('resultsPage');
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            startQuiz(currentCategory);
+        }
+
+        // Review answers (placeholder function)
+        function reviewAnswers() {
+            alert("Review feature would show your answers here. In a full app, this would display each question with your answer and the correct answer.");
+        }
+
+        // Initialize the app
+        showPage('landingPage');
+    </script>
+</body>
+</html>
